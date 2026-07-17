@@ -1,0 +1,79 @@
+server:
+  port: 8080
+spring:
+  mail:
+    host: smtp.qq.com
+    username: 3190440042@qq.com
+    password: djytagutpbxadheh
+    default-encoding: UTF-8
+    port: 465
+    protocol: smtp
+    properties:
+      personal: "XM博客社区"
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+
+  rabbitmq:
+    addresses: ${rabbitmq.address}
+    listener:
+      simple:
+        acknowledge-mode: manual #消息接收确认(手动)
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 60s #连接空闲超过N(s秒、ms毫秒)后关闭，0为禁用，这里配置值和tcp-keepalive值一致
+      lettuce:
+        pool:
+          max-active: 8  #允许最大连接数
+          max-idle: 8 #最大空闲连接数, 默认8
+          min-idle: 0  #最小空闲连接数
+          max-wait: 5s  #请求获取连接等待时间
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/spring_cloud_user?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${mysql.password}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${nacos.address}
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+logging:
+  file:
+    name: user.log
+---
+#开发环境(本地电脑)
+spring:
+  config:
+    activate:
+      on-profile: dev
+nacos:
+  address: 42.193.142.249:10020   #本地电脑要远程连云服务器里的Nacos,本地可以用隧道自定义端口
+mysql:
+  password: root
+rabbitmq:
+  address: amqp://admin:admin@42.193.142.249:8889/bite   #本地电脑要远程连云服务器里的MQ,本地可以用隧道自定义端口
+
+---
+#生产环境(服务器上)
+spring:
+  config:
+    activate:
+      on-profile: prod
+nacos:
+  address: 127.0.0.1:10020        #nacos,MQ等在同一个云服务器里,可直接用127.0.0.1
+mysql:
+  password: MinecraftXY147..
+rabbitmq:
+  address: amqp://admin:admin@127.0.0.1:5672/bite    #云服务器上不可以用隧道自定义的端口
